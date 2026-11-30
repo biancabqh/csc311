@@ -130,7 +130,7 @@ The distribution of "ease of starting" ratings appears to be skewed to high valu
 
 
 \subsection*{Missing Values, Outliers, and Inconsistencies}
-Blank responses are rare overall (\textasciitilde 1.70\%), with the song feature exhibiting the highest vacancy (\textasciitilde 90 entries missing). Rather than discarding sparse text rows, a binary indicator (\texttt{is\_missing}) is appended to each text feature, allowing models to leverage deliberate omission as a predictive signal (e.g., respondents unable to name a song for less mainstream sports). Imputation is also used to handle missing values in numerical and Likert-scale features, with mean imputation for difficulty rating and neutral-value imputation for Likert features. 
+Blank responses are rare overall (\textasciitilde 1.70\%), with the song feature exhibiting the highest vacancy (\textasciitilde 90 entries missing). Rather than discarding sparse text rows, a binary indicator (\texttt{is\_missing}) is appended to each text feature, allowing models to leverage deliberate omission as a predictive signal (e.g., respondents unable to name a song for less mainstream sports). Imputation is also used to handle missing values in numerical and Likert-scale features, with mean imputation for difficulty rating and neutral-value imputation for Likert features. \cite{Missing}
 
 Outliers are present in the acceptable price feature, with some respondents reporting extreme willingness to pay; however, no outliers were removed. A $\log(1+x)$ transformation is applied to reduce skewness and mitigate outlier influence. Inconsistencies are also present in this feature with some respondents reporting prices with dollar signs, commas, etc. These are stripped retaining only the numeric value during preprocessing. 
 
@@ -218,7 +218,7 @@ The following describes the hyperparameters that were tuned for each model famil
 
 The Naive Bayes values were combined with Random Forest predictions by taking the weighted average of the predictions for each model. The weights for the ensemble were tuned over the values 0.5, 0.6, 0.7, 0.8, and 0.9 for the Random Forest model. Table 6 shows that the most optimal weights were 0.9 and 0.1. 
 
-\begin{table}[h]
+\begin{table}[H]
     \centering
     \caption{Random Forest and Naive Bayes Ensemble Weight Tuning Results}
     \label{tab:ensemble_tuning}
@@ -236,7 +236,7 @@ The Naive Bayes values were combined with Random Forest predictions by taking th
 \end{table}
 
 \subsection*{Metrics}
-The following describes the metrics used to compare the final models from each family, reported as macro-averages across the response classes for each model.
+The following describes the metrics used to compare the final models from each family, reported as macro-averages across the response classes for each model. \cite{Metrics}
 \begin{itemize}
     \item \textbf{Accuracy}: Accuracy was used as a baseline metric and is suited for this dataset because the target classes are balanced. It provides a good estimate of the percentage of correct predictions.
     \item \textbf{Precision}: Precision was used to assess how often the model is wrong due to false positives. A lower precision indicates higher proportion of false positives compared to true positives.
