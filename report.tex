@@ -99,7 +99,6 @@ Add your figure here.
 
 The following report describes the data exploration process, feature processing, model families investigated, and results of the best-performing model to classify sports based on survey responses. During the model development, we compared the performance of softmax regression, random forests, an ensemble between Multinomial Naive Bayes and random forests on the validation set. When we refer to Naive Bayes in this report, we refer to Multinomial Naive Bayes. The best-performing model was a random forest with a depth of 15, achieving a validation accuracy of 0.95. Random forest outperformed softmax regression and Naive Bayes due to its ability to capture non-linear relationships and interactions between features. Softmax regression failed to capture complex interactions between features and the poor performance of Naive Bayes resulted in a low accuracy in the ensemble model. We expect the Random Forest model to achieve a projected accuracy of 0.90 on the unseen test set.
 
-
 \section{Data Exploration}\label{sec:data-exploration}
 
 \subsection*{Dataset Overview}
@@ -130,7 +129,7 @@ The distribution of "ease of starting" ratings appears to be skewed to high valu
 
 
 \subsection*{Missing Values, Outliers, and Inconsistencies}
-Blank responses are rare overall (\textasciitilde 1.70\%), with the song feature exhibiting the highest vacancy (\textasciitilde 90 entries missing). Rather than discarding sparse text rows, a binary indicator (\texttt{is\_missing}) is appended to each text feature, allowing models to leverage deliberate omission as a predictive signal (e.g., respondents unable to name a song for less mainstream sports). Imputation is also used to handle missing values in numerical and Likert-scale features, with mean imputation for difficulty rating and neutral-value imputation for Likert features. \cite{Missing}
+Blank responses are rare overall (\textasciitilde 1.70\%), with the song feature exhibiting the highest vacancy (\textasciitilde 90 entries missing). Rather than discarding sparse text rows, a binary indicator (\texttt{is\_missing}) is appended to each text feature, allowing models to leverage deliberate omission as a predictive signal (e.g., respondents unable to name a song for less mainstream sports). Imputation is also used to handle missing values in numerical and Likert-scale features, with mean imputation for difficulty rating and neutral-value imputation for Likert features where missingness was low. \cite{Missing}
 
 Outliers are present in the acceptable price feature, with some respondents reporting extreme willingness to pay; however, no outliers were removed. A $\log(1+x)$ transformation is applied to reduce skewness and mitigate outlier influence. Inconsistencies are also present in this feature with some respondents reporting prices with dollar signs, commas, etc. These are stripped retaining only the numeric value during preprocessing. 
 
