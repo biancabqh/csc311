@@ -24,7 +24,7 @@
 \setlength{\headheight}{14.49998pt}
 \fancyhf{}
 \fancyhead[L]{CSC311 Project Report}
-\fancyhead[R]{Group Members}
+\fancyhead[R]{Sylvia Wong, Bianca Bian, Chris Yang}
 \fancyfoot[C]{\thepage}
 % ---------- Captions & Lists ----------
 \captionsetup{font=small, labelfont=bf}
@@ -97,9 +97,8 @@ Add your figure here.
 % others.
 % \end{itemize}
 
-The following report describes the data exploration process, feature processing, model families investigated, and results of the best-performing model to classify sports based on survey responses. During the model development, we compared the performance of softmax regression, random forests, an ensemble between Naive Bayes and random forests on the validation set. The best-performing model was a random forest with a depth of 15, achieving a validation accuracy of 0.95. Random forest outperformed softmax regression and Naive Bayes due to its ability to capture non-linear relationships and interactions between features. Softmax regression failed to capture complex interactions between features and the poor performance of Naive Bayes resulted in a low accuracy in the ensemble model. We expect the Random Forest model to achieve a projected accuracy of 0.90 on the unseen test set.
+The following report describes the data exploration process, feature processing, model families investigated, and results of the best-performing model to classify sports based on survey responses. During the model development, we compared the performance of softmax regression, random forests, an ensemble between Multinomial Naive Bayes and random forests on the validation set. When we refer to Naive Bayes in this report, we refer to Multinomial Naive Bayes. The best-performing model was a random forest with a depth of 15, achieving a validation accuracy of 0.95. Random forest outperformed softmax regression and Naive Bayes due to its ability to capture non-linear relationships and interactions between features. Softmax regression failed to capture complex interactions between features and the poor performance of Naive Bayes resulted in a low accuracy in the ensemble model. We expect the Random Forest model to achieve a projected accuracy of 0.90 on the unseen test set.
 
-\newpage
 
 \section{Data Exploration}\label{sec:data-exploration}
 
@@ -119,11 +118,11 @@ The following report describes the data exploration process, feature processing,
         \item \textbf{Internal test split (15\%)}: 44 respondents (132 observations) held out for final evaluation of the best model.
     \end{itemize}
 
-    Following partitioning, the validation and test sets were excluded from all exploratory analysis. Feature engineering, imputation parameters, standardization statistics, and text vocabularies were learned exclusively from the training set and applied to the validation and test sets during evaluation and prediction.
+    Following partitioning, the validation and test sets were excluded from all exploratory analysis, and the test set was excluded from the model selection process. Feature engineering, imputation parameters, standardization statistics, and text vocabularies were learned exclusively from the training set and applied to the validation and test sets during model selection and final evaluation.
 \end{itemize}
 
 \subsection*{Features Types}
-\begin{table}[H] \centering \caption{Feature categories in the dataset.} \label{tab:feature_types} \footnotesize \begin{tabular}{p{3cm} p{13cm}} \toprule \textbf{Feature Category} & \textbf{Variables} \\ \midrule Numerical & difficulty\_rating \\ Likert-scale & strategy\_importance, injury\_risk\_comfort, individual\_brilliance \\ Multi-select categorical & play\_location, play\_season, associated\_music \\ Free-text & associated\_foods\_drinks, associated\_color, associated\_song, emotional\_response \\ Semi-structured text & acceptable\_price \\ Target & label \\ \bottomrule \end{tabular} \end{table}
+\begin{table}[H] \centering \caption{Feature categories in the dataset.} \label{tab:feature_types} \footnotesize \begin{tabular}{p{4cm} p{10cm}} \toprule \textbf{Feature Category} & \textbf{Variables} \\ \midrule Numerical & difficulty\_rating \\ Likert-scale & strategy\_importance, injury\_risk\_comfort, individual\_brilliance \\ Multi-select categorical & play\_location, play\_season, associated\_music \\ Free-text & associated\_foods\_drinks, associated\_color, associated\_song, emotional\_response \\ Semi-structured text & acceptable\_price \\ Target & label \\ \bottomrule \end{tabular} \end{table}
 
 
 \subsection*{Features Distributions}
@@ -139,15 +138,13 @@ Outliers are present in the acceptable price feature, with some respondents repo
 \subsection*{Feature Preprocessing}
 \begin{table}[H] \centering \caption{Feature preprocessing summary.} \label{tab:preprocessing} \footnotesize \begin{tabular}{p{2.5cm} p{7.3cm} p{6.5cm}} \toprule \textbf{Feature Group} & \textbf{Preprocessing} & \textbf{Rationale} \\ \midrule Respondent ID & Excluded from predictors; used for grouped partitioning & Prevents overfitting (IDs are not generalizable). \\ Difficulty Rating & Mean imputation ($\mu=5.48$); z-score standardization & Removes scale disparity and handles missing values. \\ Likert Features & Monotonic mapping (1--5); neutral imputation (3) & Preserves ordinal structure while avoiding unnecessary dimensionality. \\ Multi-select Features & Lowercasing; delimiter splitting; multi-hot encoding & Represents multiple simultaneous selections without imposing ordering. \\ Text Features & Lowercasing; punctuation removal; TF--IDF vectorization & Downweights common words and emphasizes discriminative sport-specific terms. \\ Acceptable Price & Regex removal of ``\$'' and commas; conversion of ``thousand'' expressions; median imputation; $\log(1+x)$ transformation & Produces numeric values and reduces extreme positive skewness. \\ Target Label & Map Soccer $\rightarrow 0$, Baseball $\rightarrow 1$, Basketball $\rightarrow 2$ & Creates machine-readable class labels. \\ \bottomrule \end{tabular} \end{table}
 
-\newpage
-
 \section{Methodology}\label{sec:methodology}
 \subsection*{Model Families} 
 The following describes the model family candidates.
 \begin{itemize} 
     \item \textbf{Softmax Regression}: The response variable contains three mutually exclusive classes: Soccer, Baseball, and Basketball. Softmax regression was selected as a candidate algorithm as it is a simple, interpretable model that naturally handles multi-class classification problems by providing a probability distribution over the classes. 
-    \item \textbf{Naive Bayes}: Naive Bayes was considered for the text-based features which were transformed with TF-IDF as it is effective at handling high-dimensional data. Furthermore, since the model assumes that features are conditionally independent given the target class, it can efficiently combine many weak signals from free-text responses. 
-    \item \textbf{Random Forest}: Random forest was also selected as a candidate classification as it can handle complex non-linear relationships in multi-class classification and can capture patterns that softmax regression might miss. Furthermore, by selecting a random subset of features and by performing bagging, random forests reduce the variance in their prediction compared to a single decision tree.
+    \item \textbf{Naive Bayes}: Since the dataset contains text-based features transformed with TF-IDF, Naive Bayes was considered as it is effective at handling high-dimensional data. Furthermore, since the model assumes that features are conditionally independent given the target class, it can efficiently combine many weak signals from text responses. 
+    \item \textbf{Random Forest}: Since the dataset may contain complex non-linear relationships, random forest was  selected as a candidate algorithm as it can capture non-linear patterns that softmax regression might miss. Furthermore, this dataset contains a mixture of feature types which random forests handle well since the decision trees split on individual features.
 \end{itemize} 
 
 \subsection*{Optimizer, Training Setup, Regularization, and Early Stopping} 
@@ -279,8 +276,6 @@ The following describes the metrics used to compare the final models from each f
 % Appendix~\ref{app:methodology} gives a list of guiding questions to work through
 % before you write this section.
 
-\newpage
-
 % ===========================================
 % 5. Results
 % ===========================================
@@ -396,25 +391,18 @@ Table 8 shows there are few misclassifications. Most classifications appear betw
 
 The final Random Forest model had an accuracy on the test split of 0.9242 meaning that that the model classifies 92.42\% of unseen test examples correct. This suggests that the model will generalize well to unseen data; however, because the dataset is small, the test split contains only 132 observations. Performance on a larger unseen dataset may be slightly lower.
 
-\newpage
-
 
 % ================================================
 % 8. Contributions and Learning
 % ================================================
 \section{Contributions and Learning}
 
-
-
-This section should contain a list of 3–4 bullets, one for each student. Each
-student should write at most three sentences describing their main contributions
-and the most important lesson learned.
-
 \begin{itemize}
-    \item Sylvia Wong: Throughout this project, I performed part of the exploratory data analysis, programmed the preliminary random forest and softmax models, and wrote the methodology portion of the final report. Throughout this project, the most important lesson that I learned was the importance of exploratory data analysis and careful data cleaning to ensure there was no data leakage. Although model tuning and accuracy is important, when data is cleaned properly, the tuning process becomes a lot easier.
+    \item Sylvia Wong: Throughout this project, I performed part of the exploratory data analysis, programmed the intial random forest and softmax models, wrote the code to tune the Random Forest + Naive Bayes Model, wrote part of the prediction code, and wrote the final report. Throughout this project, the most important lesson that I learned was the importance of exploratory data analysis and careful data cleaning to ensure there was no data leakage. Although model tuning and accuracy is important, when data is cleaned properly, the tuning process becomes a lot easier.
+    \item Bianca Bian: In this project, I performed part of the exploratory data analysis, programmed the initial Random Forest + Naive Bayes model, and wrote and edited the data exploration section of report. I learned throughout this project that when creating a machine learning model, simpler models should be tested before testing complicated models. Rather than using a neural network for this project, we tested simpler, more interpretable models which were still able to have a strong performance.
+    \item Chris Yang: In this project, I performed wrote the code to tune the random forest, softmax, and individual Naive Bayes models. I wrote part of the prediction script, and performed part of the exploratory data analysis. The most important lesson I learned was the importance of how the data is split. Since the data was split with only one validation set, we were unsure whether our model had high validation accuracy due to the validation set being easier ot predict or whether it actually generalized well. As a next step, cross-validation should be used instead. 
 \end{itemize}
 
-\newpage
 
 % ==================================================
 % 9. References
