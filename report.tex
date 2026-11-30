@@ -302,7 +302,7 @@ The following describes the metrics used to compare the final models from each f
 
 Table 7 compares the best-performing model from each family. Random Forest was selected as it achieved the highest overall validation metrics, although its high training accuracy suggests some degree of overfitting. Its ability to capture complex, nonlinear feature interactions likely contributed to its strong performance. The Random Forest + Naive Bayes ensemble and Softmax Regression performed comparably but achieved lower validation scores. The ensemble's performance may have been reduced by incorporating weaker Naive Bayes predictions, while Softmax Regression may have struggled to capture nonlinear relationships. Multinomial Naive Bayes performed the weakest overall, likely indicating underfitting.
 
-The high validation metrics are likely a result of a validation split that is particularly easy to predict. Data leakage is not suspected as we shuffled the report labels in the training set and trained the same models after which the validation accuracy dropped to 0.33.
+The high validation metrics are likely a result of a validation split that is particularly easy to predict. Data leakage is not suspected as we permuted the training labels and refit the model, after which the validation accuracy dropped to 0.279.
 \begin{table}[H]
     \centering
     \caption{Comparison of Model Performance}
