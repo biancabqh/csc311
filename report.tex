@@ -138,15 +138,13 @@ Outliers are present in the acceptable price feature, with some respondents repo
 \subsection*{Feature Preprocessing}
 \begin{table}[H] \centering \caption{Feature preprocessing summary.} \label{tab:preprocessing} \footnotesize \begin{tabular}{p{2.5cm} p{7.3cm} p{6.5cm}} \toprule \textbf{Feature Group} & \textbf{Preprocessing} & \textbf{Rationale} \\ \midrule Respondent ID & Excluded from predictors; used for grouped partitioning & Prevents overfitting (IDs are not generalizable). \\ Difficulty Rating & Mean imputation ($\mu=5.48$); z-score standardization & Removes scale disparity and handles missing values. \\ Likert Features & Monotonic mapping (1--5); neutral imputation (3) & Preserves ordinal structure while avoiding unnecessary dimensionality. \\ Multi-select Features & Lowercasing; delimiter splitting; multi-hot encoding & Represents multiple simultaneous selections without imposing ordering. \\ Text Features & Lowercasing; punctuation removal; TF--IDF vectorization \cite{tfidf} & Downweights common words and emphasizes discriminative sport-specific terms. \\ Acceptable Price & Regex removal of ``\$'' and commas; conversion of ``thousand'' expressions; median imputation; $\log(1+x)$ transformation & Produces numeric values and reduces extreme positive skewness. \\ Target Label & Map Soccer $\rightarrow 0$, Baseball $\rightarrow 1$, Basketball $\rightarrow 2$ & Creates machine-readable class labels. \\ \bottomrule \end{tabular} \end{table}
 
-\newpage
-
 \section{Methodology}\label{sec:methodology}
 \subsection*{Model Families} 
 The following describes the model family candidates.
 \begin{itemize} 
-    \item \textbf{Softmax Regression}: The response variable contains three mutually exclusive classes: Soccer, Baseball, and Basketball. Softmax regression was selected as a candidate algorithm as it is a simple, interpretable model that naturally handles multi-class classification problems by providing a probability distribution over the classes. \cite{sklearnLR}
-    \item \textbf{Naive Bayes}: Since the dataset contains text-based features transformed with TF-IDF, Naive Bayes was considered as it is effective at handling high-dimensional data. Since the model assumes that features are conditionally independent given the target class, it can also efficiently combine many weak signals from text responses. \cite{sklearnNB}
-    \item \textbf{Random Forest}: Since the dataset may contain complex non-linear relationships, random forest was  selected as a candidate algorithm as it can capture non-linear patterns that softmax regression might miss. Furthermore, this dataset contains a mixture of feature types which random forests handle well since the decision trees split on individual features. \cite{sklearnRF}
+    \item \textbf{Softmax Regression}: The response variable contains three mutually exclusive classes: Soccer, Baseball, and Basketball. Softmax regression was selected as a candidate algorithm as it is a simple, interpretable model that naturally handles multi-class classification problems by providing a probability distribution over the classes. 
+    \item \textbf{Naive Bayes}: Since the dataset contains text-based features transformed with TF-IDF, Naive Bayes was considered as it is effective at handling high-dimensional data. Since the model assumes that features are conditionally independent given the target class, it can also efficiently combine many weak signals from text responses. \cite{NB}
+    \item \textbf{Random Forest}: Since the dataset may contain complex non-linear relationships, random forest was  selected as a candidate algorithm as it can capture non-linear patterns that softmax regression might miss. Furthermore, this dataset contains a mixture of feature types which random forests handle well since the decision trees split on individual features.
 \end{itemize} 
 
 \subsection*{Optimizer, Training Setup, Regularization, and Early Stopping} 
@@ -245,8 +243,6 @@ The following describes the metrics used to compare the final models from each f
     \item \textbf{Recall}: Recall was used to assess how well a model avoids false negatives. It indicates whether a model tends to miss predictions in a particular class which in combination with precision describes the types of mistakes the model tends to make.
     \item \textbf{F1-Score}: F1-Score is the harmonic mean of precision and recall and it was used to assess how well the model balances the two metrics.
 \end{itemize}
-
-\newpage
 
 % This section of your report should be at most 3 pages.
 % The goal of the Methodology step is to describe how you trained, tuned, and
