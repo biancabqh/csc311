@@ -97,7 +97,8 @@ Add your figure here.
 % others.
 % \end{itemize}
 
-The following report describes the data exploration process, feature processing, model families investigated, and results of the best-performing model to classify sports based on survey responses. During the model development, we compared the performance of softmax regression, random forests, an ensemble between Multinomial Naive Bayes and random forests on the validation set. When we refer to Naive Bayes in this report, we refer to Multinomial Naive Bayes. The best-performing model was a random forest with a depth of 15, achieving a validation accuracy of 0.95. Random forest outperformed softmax regression and Naive Bayes due to its ability to capture non-linear relationships and interactions between features. Softmax regression failed to capture complex interactions between features and the poor performance of Naive Bayes resulted in a low accuracy in the ensemble model. We expect the Random Forest model to achieve a projected accuracy of 0.90 on the unseen test set.
+The following report describes the data exploration process, feature processing, model families investigated, and results of the best-performing model to classify sports based on survey responses. During the model development, we compared the performance of softmax regression, random forests, an ensemble between Multinomial Naive Bayes and random forests on the validation set. When we refer to Naive Bayes in this report, we refer to Multinomial Naive Bayes. The best-performing model was a random forest with a depth of 15, achieving a validation accuracy of 0.95. Random forest outperformed softmax regression and Naive Bayes due to its ability to capture non-linear relationships and interactions between features. Softmax regression failed to capture complex interactions between features and the poor performance of Naive Bayes resulted in a low accuracy in the ensemble model. We expect the Random Forest model to achieve a projected accuracy of 0.90 on the unseen test set as explained in the Test Performance section.
+
 
 \section{Data Exploration}\label{sec:data-exploration}
 
@@ -129,7 +130,7 @@ The distribution of "ease of starting" ratings appears to be skewed to high valu
 
 
 \subsection*{Missing Values, Outliers, and Inconsistencies}
-Blank responses are rare overall (\textasciitilde 1.70\%), with the song feature exhibiting the highest vacancy (\textasciitilde 90 entries missing). Rather than discarding sparse text rows, a binary indicator (\texttt{is\_missing}) is appended to each text feature, allowing models to leverage deliberate omission as a predictive signal (e.g., respondents unable to name a song for less mainstream sports). Imputation is also used to handle missing values in numerical and Likert-scale features, with mean imputation for difficulty rating and neutral-value imputation for Likert features where missingness was low. \cite{Missing}
+Blank responses are rare overall (\textasciitilde 1.70\%), with the song feature exhibiting the highest vacancy (\textasciitilde 90 entries missing). Rather than discarding sparse text rows, a binary indicator (\texttt{is\_missing}) is appended to each text feature, allowing models to leverage deliberate omission as a predictive signal (e.g., respondents unable to name a song for less mainstream sports). Imputation is also used to handle missing values in numerical and Likert-scale features, with mean imputation for difficulty rating. Each Likert item is blank on only 7 or 8 of 870 rows. We fill those blanks with 3, the Neutral point on the 1-5 scale. \cite{Missing}
 
 Outliers are present in the acceptable price feature, with some respondents reporting extreme willingness to pay; however, no outliers were removed. A $\log(1+x)$ transformation is applied to reduce skewness and mitigate outlier influence. Inconsistencies are also present in this feature with some respondents reporting prices with dollar signs, commas, etc. These are stripped retaining only the numeric value during preprocessing. 
 
@@ -325,6 +326,8 @@ The high validation metrics are likely a result of a validation split that is pa
     }
 \end{table}
 
+We also compared a median Likert fill of 4 with the neutral fill of 3. The median fill lowered the random forest's validation accuracy from 0.9535 to 0.9457, so we kept the neutral fill.
+
 \subsection*{Misclassifications}
 
 Table 8 shows there are few misclassifications. Most classifications appear between class 0 (soccer) and class 1 (baseball) indicating the models struggle distinguishing between classes 0 and 1 while class 2 (basketball) is the most easy to distinguish.
@@ -388,7 +391,7 @@ Table 8 shows there are few misclassifications. Most classifications appear betw
 
 \subsection*{Test Performance}
 
-The final Random Forest model had an accuracy on the test split of 0.9242 meaning that that the model classifies 92.42\% of unseen test examples correct. This suggests that the model will generalize well to unseen data; however, because the dataset is small, the test split contains only 132 observations. Performance on a larger unseen dataset may be slightly lower.
+The final Random Forest model had an accuracy of 0.9242 on the internal test split, so it classified 92.42\% of the 132 held-out responses correctly. The validation accuracy of 0.9535 is higher, and that split is small, so we do not treat it as the expected accuracy on new students. As a check, we ran repeated 5-fold cross-validation on the training responses (5 folds, 3 repeats). The mean accuracy was 0.888 with a standard deviation of 0.024. That estimate is below both the validation score and the internal test score. We therefore project an accuracy of 0.90 on the course's unseen test set.
 
 
 % ================================================
