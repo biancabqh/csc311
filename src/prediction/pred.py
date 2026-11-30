@@ -1,11 +1,11 @@
 """
 Final prediction script for CSC311 project.
-This script is self-contained and adheres strictly to MarkUs autograder rules:
-  - Imports ONLY standard Python libraries, numpy, and pandas.
+This script is self-contained and adheres strictly requiremeents:
+  - Imports only standard Python libraries, numpy, and pandas.
   - Implements predict_all(filename) taking an unseen test CSV path
     and returning a list of sport label predictions.
-  - Utilizes a pre-trained Regularized Softmax Regression model stored
-    in model_bundle.json (23 KB, well below 10MB limit).
+  - Utilizes a pre-trained Random Forest model stored
+    in model_bundle.json (3.35MB)
 
 Implementation note:
 Multinomial Logistic Regression is utilized for standalone inference to comply
@@ -20,6 +20,7 @@ import json
 import re
 import numpy as np
 import pandas as pd
+import time
 
 # Load model bundle containing learned weights, biases, vocabs, and scalers
 BUNDLE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_bundle.json")
@@ -103,7 +104,7 @@ def load_model_bundle():
 
 def transform_features(df_raw, bundle):
     """
-    Preprocesses test data and extracts the exact 133 features required by the model.
+    Preprocesses test data and extracts the features required by the model.
     """
     df = df_raw.copy()
     for old_col, new_col in RENAME_MAP.items():
@@ -157,7 +158,7 @@ def transform_features(df_raw, bundle):
     token_pattern = re.compile(r"(?u)\b\w\w+\b")
     tfidf_bundle = bundle["tfidf"]
 
-    for col, info in tfidf_bundle.items():
+    for col, info in tfidf_bundle.items(): # Uses vocabulary in the training set
         raw_text = df[col] if col in df.columns else pd.Series([""] * len(df), index=df.index)
         features[f"{col}_is_missing"] = raw_text.isna().astype(int).values
 
@@ -233,8 +234,8 @@ def predict_all(filename):
     bundle = load_model_bundle()
 
     X = transform_features(df, bundle)
-    forest = np.array(bundle["forest"])      # Shape: (3, 133)
-    classes = np.array(bundle["classes"])          # ['Soccer', 'Baseball', 'Basketball']
+    forest = np.array(bundle["forest"])
+    classes = np.array(bundle["classes"])
 
     n_samples = X.shape[0]
     n_classes = len(classes)
@@ -245,19 +246,23 @@ def predict_all(filename):
 
     forest_probs /= len(forest)
 
-    # Multinomial Logistic Regression score: z = X W^T + b
-    # logits = np.dot(X, W.T) + b
-    # pred_indices = np.argmax(logits, axis=1)
-
-    # predictions = [classes[idx] for idx in pred_indices]
     return classes[np.argmax(forest_probs, axis=1)]
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         test_file = sys.argv[1]
+        start_time = time.time()
         preds = predict_all(test_file)
+        end_time = time.time()
+        elapsed_time = end_time - start_time
+        num_predictions = len(preds)
+        predictions_per_minute = (num_predictions / elapsed_time) * 60
+        size_mb = os.path.getsize(BUNDLE_PATH) / (1024 ** 2)
+        print(f"File size: {size_mb:.2f} MB")
         print(f"Total predictions generated: {len(preds)}")
+        print(f"Time taken: {elapsed_time:.2f} seconds")
+        print(f"Predictions per minute: {predictions_per_minute:.2f}")
         print("First 10 predictions:", preds[:10])
     else:
         print("Usage: python pred.py <path_to_test_csv>")
