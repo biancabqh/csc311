@@ -97,7 +97,7 @@ Add your figure here.
 % others.
 % \end{itemize}
 
-The following report describes the data exploration process, feature processing, model families investigated, and results of the best-performing model to classify sports based on survey responses. During the model development, we compared the performance of softmax regression, random forests, an ensemble between Multinomial Naive Bayes and random forests on the validation set. When we refer to Naive Bayes in this report, we refer to Multinomial Naive Bayes. The best-performing model was a random forest with a depth of 15, achieving a validation accuracy of 0.95. Random forest outperformed softmax regression and Naive Bayes due to its ability to capture non-linear relationships and interactions between features. Softmax regression failed to capture complex interactions between features and the poor performance of Naive Bayes resulted in a low accuracy in the ensemble model. We expect the Random Forest model to achieve a projected accuracy of 0.90 on the unseen test set.
+The following report describes the data exploration process, feature processing, model families investigated, and results of the best-performing model to classify sports based on survey responses. During the model development, we compared the performance of softmax regression, random forests, an ensemble between Multinomial Naive Bayes and random forests on the validation set. When we refer to Naive Bayes in this report, we refer to Multinomial Naive Bayes. The best-performing model was a random forest with a depth of 15, achieving a validation accuracy of 0.95. Random forest outperformed softmax regression and Naive Bayes due to its ability to capture non-linear relationships and interactions between features. Softmax regression failed to capture complex interactions between features and the poor performance of Naive Bayes resulted in a low accuracy in the ensemble model. We expect the Random Forest model to achieve a projected accuracy of 0.90 on the unseen test set as explained in the Test Performance section.
 
 
 \section{Data Exploration}\label{sec:data-exploration}
@@ -393,7 +393,7 @@ Table 8 shows there are few misclassifications. Most classifications appear betw
 
 \subsection*{Test Performance}
 
-The final Random Forest model had an accuracy on the test split of 0.9242 meaning that that the model classifies 92.42\% of unseen test examples correct. This suggests that the model will generalize well to unseen data; however, because the dataset is small, the test split contains only 132 observations. Performance on a larger unseen dataset may be slightly lower.
+The final Random Forest model had an accuracy of 0.9242 on the internal test split, so it classified 92.42\% of the 132 held-out responses correctly. The validation accuracy of 0.9535 is higher, and that split is small, so we do not treat it as the expected accuracy on new students. As a check, we ran repeated 5-fold cross-validation on the training responses (5 folds, 3 repeats). The mean accuracy was 0.888 with a standard deviation of 0.024. That estimate is below both the validation score and the internal test score. We therefore project an accuracy of 0.90 on the course's unseen test set.
 
 
 % ================================================
