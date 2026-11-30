@@ -136,23 +136,25 @@ Outliers are present in the acceptable price feature, with some respondents repo
 
 
 \subsection*{Feature Preprocessing}
-\begin{table}[H] \centering \caption{Feature preprocessing summary.} \label{tab:preprocessing} \footnotesize \begin{tabular}{p{2.5cm} p{7.3cm} p{6.5cm}} \toprule \textbf{Feature Group} & \textbf{Preprocessing} & \textbf{Rationale} \\ \midrule Respondent ID & Excluded from predictors; used for grouped partitioning & Prevents overfitting (IDs are not generalizable). \\ Difficulty Rating & Mean imputation ($\mu=5.48$); z-score standardization & Removes scale disparity and handles missing values. \\ Likert Features & Monotonic mapping (1--5); neutral imputation (3) & Preserves ordinal structure while avoiding unnecessary dimensionality. \\ Multi-select Features & Lowercasing; delimiter splitting; multi-hot encoding & Represents multiple simultaneous selections without imposing ordering. \\ Text Features & Lowercasing; punctuation removal; TF--IDF vectorization & Downweights common words and emphasizes discriminative sport-specific terms. \\ Acceptable Price & Regex removal of ``\$'' and commas; conversion of ``thousand'' expressions; median imputation; $\log(1+x)$ transformation & Produces numeric values and reduces extreme positive skewness. \\ Target Label & Map Soccer $\rightarrow 0$, Baseball $\rightarrow 1$, Basketball $\rightarrow 2$ & Creates machine-readable class labels. \\ \bottomrule \end{tabular} \end{table}
+\begin{table}[H] \centering \caption{Feature preprocessing summary.} \label{tab:preprocessing} \footnotesize \begin{tabular}{p{2.5cm} p{7.3cm} p{6.5cm}} \toprule \textbf{Feature Group} & \textbf{Preprocessing} & \textbf{Rationale} \\ \midrule Respondent ID & Excluded from predictors; used for grouped partitioning & Prevents overfitting (IDs are not generalizable). \\ Difficulty Rating & Mean imputation ($\mu=5.48$); z-score standardization & Removes scale disparity and handles missing values. \\ Likert Features & Monotonic mapping (1--5); neutral imputation (3) & Preserves ordinal structure while avoiding unnecessary dimensionality. \\ Multi-select Features & Lowercasing; delimiter splitting; multi-hot encoding & Represents multiple simultaneous selections without imposing ordering. \\ Text Features & Lowercasing; punctuation removal; TF--IDF vectorization \cite{tfidf} & Downweights common words and emphasizes discriminative sport-specific terms. \\ Acceptable Price & Regex removal of ``\$'' and commas; conversion of ``thousand'' expressions; median imputation; $\log(1+x)$ transformation & Produces numeric values and reduces extreme positive skewness. \\ Target Label & Map Soccer $\rightarrow 0$, Baseball $\rightarrow 1$, Basketball $\rightarrow 2$ & Creates machine-readable class labels. \\ \bottomrule \end{tabular} \end{table}
+
+\newpage
 
 \section{Methodology}\label{sec:methodology}
 \subsection*{Model Families} 
 The following describes the model family candidates.
 \begin{itemize} 
-    \item \textbf{Softmax Regression}: The response variable contains three mutually exclusive classes: Soccer, Baseball, and Basketball. Softmax regression was selected as a candidate algorithm as it is a simple, interpretable model that naturally handles multi-class classification problems by providing a probability distribution over the classes. 
-    \item \textbf{Naive Bayes}: Since the dataset contains text-based features transformed with TF-IDF, Naive Bayes was considered as it is effective at handling high-dimensional data. Furthermore, since the model assumes that features are conditionally independent given the target class, it can efficiently combine many weak signals from text responses. 
-    \item \textbf{Random Forest}: Since the dataset may contain complex non-linear relationships, random forest was  selected as a candidate algorithm as it can capture non-linear patterns that softmax regression might miss. Furthermore, this dataset contains a mixture of feature types which random forests handle well since the decision trees split on individual features.
+    \item \textbf{Softmax Regression}: The response variable contains three mutually exclusive classes: Soccer, Baseball, and Basketball. Softmax regression was selected as a candidate algorithm as it is a simple, interpretable model that naturally handles multi-class classification problems by providing a probability distribution over the classes. \cite{sklearnLR}
+    \item \textbf{Naive Bayes}: Since the dataset contains text-based features transformed with TF-IDF, Naive Bayes was considered as it is effective at handling high-dimensional data. Since the model assumes that features are conditionally independent given the target class, it can also efficiently combine many weak signals from text responses. \cite{sklearnNB}
+    \item \textbf{Random Forest}: Since the dataset may contain complex non-linear relationships, random forest was  selected as a candidate algorithm as it can capture non-linear patterns that softmax regression might miss. Furthermore, this dataset contains a mixture of feature types which random forests handle well since the decision trees split on individual features. \cite{sklearnRF}
 \end{itemize} 
 
 \subsection*{Optimizer, Training Setup, Regularization, and Early Stopping} 
 The following section outlines the training setup for each model family.
 \begin{itemize} 
-    \item \textbf{Softmax Regression}: Softmax regression was fitted using the \texttt{LogisticRegression} classifier from Python's scikit-learn library. The model was optimized using the L-BFGS algorithm, a quasi-Newton method that approximates the Hessian matrix to find the optimal parameters, and the maximum number of iterations was set to 1,000 if the algorithm fails to converge. L2 regularization was applied to penalize large weights and reduce the risk of overfitting.
-    \item \textbf{Naive Bayes}: The Naive Bayes models were fitted using scikit-learn's \texttt{MultinomialNB} classifier. The predictions from the Naive Bayes model on the TF-IDF features were combined with the predictions from a Random Forest model on the full feature set using a weighted-average ensemble. This ensemble method was used since Naive Bayes is effective at handling high-dimensional text features while Random Forests can capture non-linear interactions among features.
-    \item \textbf{Random Forest}: Random forest was fitted using the \texttt{RandomForestClassifier} class from scikit-learn and the \texttt{gini} criterion was used to measure the quality of the splits. The number of decision trees was set to 100. 
+    \item \textbf{Softmax Regression}: Softmax regression was fitted using the \texttt{LogisticRegression} classifier from Python's scikit-learn library. The model was optimized using the L-BFGS algorithm, a quasi-Newton method that approximates the Hessian matrix to find the optimal parameters, and the maximum number of iterations was set to 1,000 if the algorithm fails to converge. L2 regularization was applied to penalize large weights and reduce the risk of overfitting. \cite{sklearnLR}
+    \item \textbf{Naive Bayes}: The Naive Bayes models were fitted using scikit-learn's \texttt{MultinomialNB} classifier. The predictions from the Naive Bayes model on the TF-IDF features were combined with the predictions from a Random Forest model on the full feature set using a weighted-average ensemble. This ensemble method was used since Naive Bayes is effective at handling high-dimensional text features while Random Forests can capture non-linear interactions among features. \cite{sklearnNB}
+    \item \textbf{Random Forest}: Random forest was fitted using the \texttt{RandomForestClassifier} class from scikit-learn and the \texttt{gini} criterion was used to measure the quality of the splits. The number of decision trees was set to 100. \cite{sklearnRF}
 \end{itemize}
 
 \subsection*{Train/Validation Setup} 
@@ -243,6 +245,8 @@ The following describes the metrics used to compare the final models from each f
     \item \textbf{Recall}: Recall was used to assess how well a model avoids false negatives. It indicates whether a model tends to miss predictions in a particular class which in combination with precision describes the types of mistakes the model tends to make.
     \item \textbf{F1-Score}: F1-Score is the harmonic mean of precision and recall and it was used to assess how well the model balances the two metrics.
 \end{itemize}
+
+\newpage
 
 % This section of your report should be at most 3 pages.
 % The goal of the Methodology step is to describe how you trained, tuned, and
@@ -409,5 +413,8 @@ The final Random Forest model had an accuracy on the test split of 0.9242 meanin
 % ==================================================
 \section{AI Usage}
 We used Copilot for three purposes in this project: revising and formatting the final report, supporting data preparation decisions, and helping with coding. We read and edited everything generated by the AI and take responsibility for the content. 
+
+\bibliographystyle{plain}
+\bibliography{references}
 
 \end{document}
