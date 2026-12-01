@@ -202,7 +202,7 @@ def predict_tree(tree, X, n_classes):
     Predicts class labels for input features X using a single decision tree.
     """
     n_samples = X.shape[0]
-    predictions = np.zeros((n_samples, n_classes), dtype=int)
+    predictions = np.zeros((n_samples, n_classes), dtype=float)  # probably this should be double, so we can predict it more precise?
 
     for i in range(n_samples):
         node = 0
